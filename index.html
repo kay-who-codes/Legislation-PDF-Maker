@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UK Legislation PDF Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .input-section {
+            background: rgba(40, 40, 40, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #404040;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .preview-section {
+            background: rgba(45, 45, 45, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #404040;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cccccc;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #555;
+            border-radius: 8px;
+            background: #2a2a2a;
+            color: #ffffff;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 15px;
+            border: 2px solid #555;
+            border-radius: 8px;
+            background: #2a2a2a;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a1a1a;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.6);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        .pdf-preview {
+            background: #ffffff;
+            color: #000000;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            font-family: 'Times New Roman', serif;
+            line-height: 1.8;
+            min-height: 600px;
+        }
+
+        .pdf-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 3px double #000;
+            padding-bottom: 20px;
+        }
+
+        .pdf-content {
+            text-align: justify;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .section-number {
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .subsection {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .input-section, .preview-section {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="input-section">
+            <h1>UK Legislation PDF Generator</h1>
+            
+            <div class="form-group">
+                <label for="title">Title of Legislation</label>
+                <input type="text" id="title" placeholder="e.g., Housing (Scotland) Act 1987">
+            </div>
+            
+            <div class="form-group">
+                <label for="content">Full Text of Legislation</label>
+                <textarea id="content" placeholder="Enter the full text of the legislation including all titles, section numbers & sub-section numbers..."></textarea>
+            </div>
+            
+            <button class="save-btn" onclick="savePDF()">Save PDF</button>
+        </div>
+        
+        <div class="preview-section">
+            <h2>PDF Preview</h2>
+            <div class="pdf-preview" id="preview">
+                <div class="pdf-title" id="previewTitle">Enter legislation title...</div>
+                <div class="pdf-content" id="previewContent">Enter legislation content to see preview...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const titleInput = document.getElementById('title');
+        const contentInput = document.getElementById('content');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewContent = document.getElementById('previewContent');
+
+        // Auto-update preview
+        function updatePreview() {
+            const title = titleInput.value || 'Enter legislation title...';
+            const content = contentInput.value || 'Enter legislation content to see preview...';
+            
+            previewTitle.textContent = title.toUpperCase();
+            previewContent.innerHTML = formatLegislationText(content);
+        }
+
+        function formatLegislationText(text) {
+            if (!text || text === 'Enter legislation content to see preview...') {
+                return text;
+            }
+
+            // Split text into lines and process
+            const lines = text.split('\n');
+            let formattedText = '';
+            
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) {
+                    formattedText += '<br>';
+                    return;
+                }
+                
+                // Check if line starts with a number (section number)
+                if (/^\d+/.test(line)) {
+                    formattedText += `<div class="section-number">${line}</div>`;
+                }
+                // Check if line starts with (1), (2), etc. (subsection)
+                else if (/^\(\d+\)/.test(line)) {
+                    formattedText += `<div class="subsection">${line}</div>`;
+                }
+                // Check if line starts with (a), (b), etc. (sub-subsection)
+                else if (/^\([a-z]\)/.test(line)) {
+                    formattedText += `<div class="subsection" style="margin-left: 40px;">${line}</div>`;
+                }
+                else {
+                    formattedText += `<p>${line}</p>`;
+                }
+            });
+            
+            return formattedText;
+        }
+
+        // Event listeners for real-time preview
+        titleInput.addEventListener('input', updatePreview);
+        contentInput.addEventListener('input', updatePreview);
+
+        function savePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const title = titleInput.value || 'UK Legislation Document';
+            const content = contentInput.value || '';
+            
+            if (!content.trim()) {
+                alert('Please enter legislation content before saving.');
+                return;
+            }
+            
+            // Set up PDF styling
+            doc.setFont('times', 'normal');
+            
+            // Add title
+            doc.setFontSize(16);
+            doc.setFont('times', 'bold');
+            const titleLines = doc.splitTextToSize(title.toUpperCase(), 170);
+            let yPosition = 30;
+            
+            titleLines.forEach(line => {
+                doc.text(line, 105, yPosition, { align: 'center' });
+                yPosition += 8;
+            });
+            
+            // Add horizontal line under title
+            yPosition += 10;
+            doc.line(20, yPosition, 190, yPosition);
+            yPosition += 20;
+            
+            // Add content
+            doc.setFontSize(11);
+            doc.setFont('times', 'normal');
+            
+            const lines = content.split('\n');
+            const pageHeight = doc.internal.pageSize.height;
+            const margin = 20;
+            const maxWidth = 170;
+            
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) {
+                    yPosition += 6;
+                    return;
+                }
+                
+                // Check for section numbers and format accordingly
+                let fontSize = 11;
+                let fontStyle = 'normal';
+                let indent = 0;
+                
+                if (/^\d+[A-Z]/.test(line)) {
+                    // Main section headers
+                    fontSize = 12;
+                    fontStyle = 'bold';
+                    yPosition += 5;
+                } else if (/^\(\d+\)/.test(line)) {
+                    // Subsections
+                    indent = 10;
+                } else if (/^\([a-z]\)/.test(line)) {
+                    // Sub-subsections
+                    indent = 20;
+                }
+                
+                doc.setFontSize(fontSize);
+                doc.setFont('times', fontStyle);
+                
+                const textLines = doc.splitTextToSize(line, maxWidth - indent);
+                
+                textLines.forEach((textLine, index) => {
+                    // Check if we need a new page
+                    if (yPosition > pageHeight - margin) {
+                        doc.addPage();
+                        yPosition = margin;
+                    }
+                    
+                    doc.text(textLine, margin + indent, yPosition);
+                    yPosition += fontSize * 0.6;
+                });
+                
+                yPosition += 3; // Small gap between paragraphs
+            });
+            
+            // Save the PDF
+            const fileName = title ? `${title}.pdf` : 'UK_Legislation.pdf';
+            doc.save(fileName);
+        }
+
+        // Initialize preview on page load
+        updatePreview();
+    </script>
+</body>
+</html>
